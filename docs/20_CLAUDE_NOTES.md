@@ -231,7 +231,8 @@ Implementation notes:
 ### 2. Pricing Updates
 - `Theme Workbook (Week A–M)` (`toddler-workbook-a-m`) price set to `₹199` (digital PDF).
 - `Weekly Learning Calendar — Level 1` (`weekly-learning-calendar`) is `₹999`.
-- `Calendar + Theme Workbook Bundle` (`calendar-workbook-bundle`) is `₹1,099`.
+- `Calendar + Theme Workbook Bundle` (`calendar-workbook-bundle`) is `₹1,099`
+  (raised to `₹1,149` on 2026-12-14 — see below).
 
 ### 3. "What's your toddler going to explore?" (Explore Section)
 - **Grid Layout**: Replaced the horizontal scrolling carousel with a clean responsive grid showing 2 rows of 6 cards each on desktop (`lg:grid-cols-6`), with 2/3/4-col fallbacks on mobile/tablet.
@@ -249,3 +250,17 @@ Implementation notes:
 - Completely removed placeholder hero text, the generic frustration origin paragraphs, and the "Play / Learn / Grow" value cards from `/about`.
 - Streamlined `/about` to focus entirely on **"Meet the Creator"** (`components/sections/CreatorStory.tsx`), displaying the photo of the mother and toddler with playful decorative blobs alongside Sneha's narrative story and closing shop CTA.
 
+
+## Bundle price raised to ₹1,149 (2026-12-14)
+
+- `calendar-workbook-bundle` `price` changed from `1099` to `1149` in
+  `lib/data/products.ts`. `compareAtPrice` stays `1998` (the strike-through
+  now shows ~42% off instead of ~45%), and the promo banner's "up to 40% off
+  bundle" (`PROMO_BANNER` in `lib/constants.ts`) is still accurate, so both
+  were left as they were, with the owner's agreement.
+- Carts in `localStorage` used to keep the price an item had when it was
+  added, so visitors who had the bundle in their cart before this deploy
+  would still have seen, and sent on WhatsApp, ₹1,099. `CartProvider` now
+  refreshes saved lines from the current catalog on load — see
+  [16_CART_ARCHITECTURE.md](./16_CART_ARCHITECTURE.md). Future price changes
+  need only the `products.ts` edit.

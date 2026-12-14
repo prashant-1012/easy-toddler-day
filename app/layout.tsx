@@ -15,6 +15,19 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/shared/WhatsAppFloat";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { products } from "@/lib/data/products";
+import type { CatalogEntry } from "@/lib/types/cart";
+
+// Only the fields a cart line needs, so the full product copy stays out of
+// the client bundle. CartProvider uses this to refresh carts saved in
+// localStorage, which would otherwise keep a price from before a change.
+const cartCatalog: CatalogEntry[] = products.map((product) => ({
+  productId: product.id,
+  name: product.name,
+  price: product.price,
+  image: product.image,
+  slug: product.slug,
+}));
 
 // Code-split: hidden until opened, so it doesn't need to ship in the
 // initial bundle that blocks first paint on every page.
@@ -102,7 +115,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-cream text-charcoal">
         <JsonLd data={organizationJsonLd} />
-        <CartProvider>
+        <CartProvider catalog={cartCatalog}>
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

@@ -7,6 +7,9 @@ export interface CartItem {
   quantity: number
 }
 
+/** The current catalog values for a cart line, everything except quantity. */
+export type CatalogEntry = Omit<CartItem, 'quantity'>
+
 export interface CartState {
   items: CartItem[]
 }

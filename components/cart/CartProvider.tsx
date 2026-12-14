@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { CartAction, CartItem, CartState } from "@/lib/types/cart";
+import type { CartAction, CartItem, CartState, CatalogEntry } from "@/lib/types/cart";
 
 const STORAGE_KEY = "etd_cart_v1";
 
@@ -27,7 +27,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           items: state.items.map((item) =>
             item.productId === action.payload.productId
-              ? { ...item, quantity: item.quantity + quantity }
+              ? { ...item, ...action.payload, quantity: item.quantity + quantity }
               : item
           ),
         };
@@ -75,7 +75,28 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-export function CartProvider({ children }: { children: ReactNode }) {
+// A saved cart keeps the name, price and image from when each item was added.
+// Take those from the current catalog instead, so a price change reaches
+// carts saved before it (and the WhatsApp order message built from them).
+// Items no longer in the catalog are dropped.
+function refreshFromCatalog(saved: CartState, catalog: CatalogEntry[]): CartState {
+  if (!Array.isArray(saved?.items)) return initialState;
+  const byId = new Map(catalog.map((entry) => [entry.productId, entry]));
+  return {
+    items: saved.items.flatMap((item) => {
+      const current = byId.get(item.productId);
+      return current ? [{ ...current, quantity: item.quantity }] : [];
+    }),
+  };
+}
+
+export function CartProvider({
+  children,
+  catalog,
+}: {
+  children: ReactNode;
+  catalog: CatalogEntry[];
+}) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const hydrated = useRef(false);
@@ -85,14 +106,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CartState;
-        dispatch({ type: "HYDRATE", payload: parsed });
+        dispatch({ type: "HYDRATE", payload: refreshFromCatalog(parsed, catalog) });
       }
     } catch {
       // corrupt or unavailable storage — start with an empty cart
     } finally {
       hydrated.current = true;
     }
-  }, []);
+  }, [catalog]);
 
   useEffect(() => {
     if (!hydrated.current) return;

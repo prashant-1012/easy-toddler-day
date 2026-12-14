@@ -22,6 +22,15 @@
 - On mount (`useEffect`, client-only), read from `localStorage`,
   `JSON.parse` inside a `try/catch` (corrupt/old data → fall back to
   empty cart, don't throw), dispatch `HYDRATE`.
+- On hydration, each saved line's `name`, `price`, `image` and `slug` are
+  replaced with the current values from `lib/data/products.ts`, and lines
+  whose product no longer exists are dropped (`refreshFromCatalog` in
+  `CartProvider.tsx`). Only `quantity` is kept from storage. Without this, a
+  cart saved before a price change keeps the old price, in the drawer and in
+  the WhatsApp order message. The catalog reaches the provider as a slim
+  `catalog` prop built in `app/layout.tsx`, so the full product copy isn't
+  shipped to the client. `ADD_ITEM` on a product already in the cart likewise
+  takes the incoming price, not the stored one.
 - On every state change after hydration, write the current state back
   to `localStorage`. Guard against writing the empty initial state
   over a not-yet-hydrated real cart (use a `hydrated` boolean in
