@@ -10,7 +10,7 @@ export const products: Product[] = [
     cardLabel: 'Bundle · Best Value',
     cardTitle: 'Calendar + Workbook Bundle',
     shortDescription:
-      '26 weeks hard copy calendar + 12 theme-based worksheets every week + 13-week Week A–M digital workbook.',
+      '26-Week Weekly Learning Calendar (Hard Copy) + Toddler Activity Workbook - Week A–M (Digital PDF)',
     description:
       'The calendar tells you what to explore each week, and the workbook makes it easy to actually sit down and do it. Get both together in one bundle.',
     price: 1149,
@@ -27,9 +27,8 @@ export const products: Product[] = [
       '/products/bundle/sample-camera-preview.jpeg',
     ],
     highlights: [
-      '26 weeks, hard copy calendar',
-      '12 theme-based worksheets every week',
-      'Plus 13-week Week A–M digital workbook',
+      '26-Week Weekly Learning Calendar (Hard Copy)',
+      'Toddler Activity Workbook – 12 Worksheets Per Week (Digital PDF) | Currently Available: Week A–M',
       'Free shipping included',
     ],
     details: {
